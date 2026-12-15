@@ -1,19 +1,17 @@
 [package]
-name = "everything-laravel"
-version = "0.1.8"
+name = "alpukatmentega-laravel"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
-description = "A Laravel for Rust package template with a database-backed service provider, routes, views, assets, migrations, tests, and a playground application."
+description = "Generic place/location master data for Laravel for Rust."
 license = "MIT"
-repository = "https://github.com/sarvamel/everything-laravel-rust"
+repository = "https://github.com/sarvamel/alpukatmentega-laravel-rust"
 readme = "README.md"
-keywords = ["laravel", "package", "template", "rust"]
+keywords = ["laravel", "location", "places", "rust"]
 categories = ["development-tools", "web-programming"]
 include = [
     "src/**",
     "database/migrations/**",
-    "resources/views/**",
-    "public/**",
     "docs/**",
     "README.md",
     "LICENSE.md",
@@ -22,7 +20,7 @@ include = [
 ]
 
 [lib]
-name = "everything_laravel"
+name = "alpukatmentega_laravel"
 
 [workspace]
 members = ["playground"]
@@ -41,8 +39,7 @@ unimplemented = "warn"
 workspace = true
 
 [dependencies]
-laravel-rust = { version = "0.1.6", default-features = false, features = ["database"] }
-serde = { version = "1", features = ["derive"] }
+laravel-rust = { version = "0.3.0", default-features = false, features = ["database"] }
 thiserror = "2"
 
 # Applications choose their own driver. These features only let this crate
@@ -56,7 +53,7 @@ mysql = ["laravel-rust/database-mysql"]
 features = ["sqlite"]
 
 [dev-dependencies]
-laravel-rust = { version = "0.1.6", default-features = false, features = ["database-sqlite", "minijinja"] }
+laravel-rust = { version = "0.3.0", default-features = false, features = ["database-sqlite", "minijinja"] }
 tokio = { version = "1", features = ["macros", "rt"] }
 
 [profile.dev]

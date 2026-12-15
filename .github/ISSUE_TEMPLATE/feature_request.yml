@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement to the template or its development environment.
+description: Suggest an improvement to the package or its development environment.
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
@@ -31,7 +31,6 @@ body:
       attributes:
           label: Area
           options:
-              - Package template
               - Test harness
               - Playground
               - CI or release automation
