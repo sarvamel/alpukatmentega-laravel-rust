@@ -17,7 +17,6 @@
 - [ ] `just publish-dry-run`
 - [ ] `just test-pg` (Docker)
 - [ ] `just test-mysql` (Docker)
-- [ ] `just test-template` (script, paths, names, or CI changed)
 
 ## Checklist
 

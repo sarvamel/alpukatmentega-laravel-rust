@@ -38,19 +38,19 @@ jobs:
               run: cargo clippy --workspace --all-targets -- -D warnings
 
             - name: Test
-              run: cargo test -p everything-laravel --all-targets --features sqlite
+              run: cargo test -p alpukatmentega-laravel --all-targets --features sqlite
 
             - name: Test documentation
-              run: cargo test -p everything-laravel --doc --features sqlite
+              run: cargo test -p alpukatmentega-laravel --doc --features sqlite
 
             - name: Check every driver feature
-              run: cargo check -p everything-laravel --all-features
+              run: cargo check -p alpukatmentega-laravel --all-features
 
             - name: Build documentation
-              run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -p everything-laravel --features sqlite
+              run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps -p alpukatmentega-laravel --features sqlite
 
             - name: Verify the package
-              run: cargo publish -p everything-laravel --dry-run --features sqlite
+              run: cargo publish -p alpukatmentega-laravel --dry-run --features sqlite
 
     postgres:
         name: Test (PostgreSQL)
@@ -80,10 +80,10 @@ jobs:
                   cache-on-failure: true
 
             - name: Test
-              run: cargo test -p everything-laravel --all-targets --features postgres
+              run: cargo test -p alpukatmentega-laravel --all-targets --features postgres
 
             - name: Test documentation
-              run: cargo test -p everything-laravel --doc --features postgres
+              run: cargo test -p alpukatmentega-laravel --doc --features postgres
 
     mysql:
         name: Test (MySQL)
@@ -114,10 +114,10 @@ jobs:
                   cache-on-failure: true
 
             - name: Test
-              run: cargo test -p everything-laravel --all-targets --features mysql
+              run: cargo test -p alpukatmentega-laravel --all-targets --features mysql
 
             - name: Test documentation
-              run: cargo test -p everything-laravel --doc --features mysql
+              run: cargo test -p alpukatmentega-laravel --doc --features mysql
 
     playground:
         name: Playground smoke test
@@ -134,28 +134,6 @@ jobs:
             - name: Test
               run: cargo test -p playground
 
-    template:
-        name: Template initialization
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v7
-
-            - uses: dtolnay/rust-toolchain@stable
-
-            - uses: Swatinem/rust-cache@v2
-              with:
-                  cache-on-failure: true
-
-            - name: Initialize a copy and test it
-              run: |
-                  tmp="$(mktemp -d)"
-                  trap 'rm -rf "$tmp"' EXIT
-                  tar --exclude=.git --exclude=target --exclude=playground/.env -cf - . | tar -xf - -C "$tmp"
-                  cd "$tmp"
-                  scripts/init-package.sh acme-laravel acme
-                  cargo test -p acme-laravel --all-targets --features sqlite
-                  cargo test -p acme-laravel --doc --features sqlite
-
     msrv:
         name: MSRV (1.99)
         runs-on: ubuntu-latest
@@ -169,10 +147,10 @@ jobs:
                   cache-on-failure: true
 
             - name: Check
-              run: cargo check -p everything-laravel --all-targets
+              run: cargo check -p alpukatmentega-laravel --all-targets
 
             - name: Check with PostgreSQL
-              run: cargo check -p everything-laravel --all-targets --features postgres
+              run: cargo check -p alpukatmentega-laravel --all-targets --features postgres
 
     package:
         name: Package
@@ -183,4 +161,4 @@ jobs:
             - uses: dtolnay/rust-toolchain@stable
 
             - name: List packaged files
-              run: cargo package -p everything-laravel --list
+              run: cargo package -p alpukatmentega-laravel --list

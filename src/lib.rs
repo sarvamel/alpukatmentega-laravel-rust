@@ -1,34 +1,33 @@
-//! A database-backed package template for Laravel for Rust.
+//! Generic place and location master data for [Laravel for Rust](https://crates.io/crates/laravel-rust).
 //!
-//! `EverythingServiceProvider` registers configuration, migrations, commands,
-//! routes, views, assets, scheduled tasks, and error handling. Copy this package
-//! when starting a new package, then replace the sample greeting, route, and
-//! `example_records` table.
+//! Places live in `alpukatmentega_places` as a generic parent-child tree. A place can represent a
+//! location, building, floor, room, table, seat, rack, or any other physical node. Consumers store
+//! a nullable `place_id` in their own tables through [`place_column`] and the [`HasPlace`] trait.
+//!
+//! This crate owns master data only. Assignment, occupancy, guest sessions, stock movement, and
+//! order-to-place workflows belong to other packages.
 //!
 //! ```no_run
 //! use laravel::Application;
-//! use everything_laravel::EverythingServiceProvider;
+//! use alpukatmentega_laravel::AlpukatmentegaServiceProvider;
 //!
 //! let _app = Application::configure()
 //!     .with_providers(|providers| {
-//!         providers.add(EverythingServiceProvider);
+//!         providers.add(AlpukatmentegaServiceProvider);
 //!     })
 //!     .create();
 //! ```
-//!
-//! See `docs/` and the repository README for the development environment.
 
-mod config;
-mod console;
 mod error;
-mod greeting;
-/// HTTP handlers exposed by the package.
-pub mod http;
+mod integration;
 mod models;
 mod provider;
+mod services;
+mod support;
 
-pub use config::EverythingConfig;
-pub use error::EmptyName;
-pub use greeting::Greeting;
-pub use models::{ExampleRecord, ExampleRecordFactory};
-pub use provider::EverythingServiceProvider;
+pub use error::{AlpukatError, AlpukatResult};
+pub use integration::{HasPlace, PLACE_COLUMN, PLACE_TABLE, PlaceId, place_column};
+pub use models::Place;
+pub use provider::AlpukatmentegaServiceProvider;
+pub use services::places::Places;
+pub use support::NewPlace;
