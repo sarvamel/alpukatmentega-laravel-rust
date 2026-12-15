@@ -19,10 +19,24 @@ Application::configure()
     })
 ```
 
-Then run the application's migrations. The provider adds `alpukatmentega_places`.
+Then run the application's migrations. The provider adds `alpukatmentega_places` with its
+indexes. No seed data is created: the application builds the place tree it needs through
+`Places::create` (see [Usage](usage.md)).
 
-The package does not select a database driver. Enable `database-sqlite`, `database-postgres`, or
-`database-mysql` on the application's own `laravel-rust` dependency.
+## Database driver
+
+The package does not select a database driver. Enable one driver feature on the application's own
+`laravel-rust` dependency:
+
+| Application driver | Feature on `laravel-rust` |
+| --- | --- |
+| SQLite | `database-sqlite` |
+| PostgreSQL | `database-postgres` |
+| MySQL | `database-mysql` |
+
+The crate also exposes `sqlite`, `postgres`, and `mysql` features of its own. Those exist only so
+the crate can build and test itself, for example in `cargo publish` verification and on docs.rs.
+An application does not enable them.
 
 ## While developing the package
 
@@ -42,5 +56,7 @@ alpukatmentega-laravel = { path = "../alpukatmentega-laravel-rust" }
 
 ## Requirements
 
-- Rust 1.99 or newer.
-- SQLite for default tests; PostgreSQL and MySQL for the optional database matrix.
+- Rust 1.99 or newer, edition 2024.
+- `laravel-rust` 0.3.0.
+- SQLite for the default test suite; PostgreSQL and MySQL for the optional database matrix
+  (`just test-pg`, `just test-mysql`).

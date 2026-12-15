@@ -17,7 +17,9 @@ cargo publish -p alpukatmentega-laravel --dry-run --features sqlite
 
 With Docker available, also run `just test-pg` and `just test-mysql`. Check that the package archive
 contains `src/`, `database/migrations/`, `docs/`, `README.md`, `LICENSE.md`, `CHANGELOG.md`, and
-`build.rs`, and that it excludes `target/`, `.env`, and `playground/`.
+`build.rs`, and that it excludes `target/`, `.env`, `playground/`, and `assets/` (the logo files
+are repository assets, not crate contents). Update `README.md`, `docs/`, and `CHANGELOG.md` in the
+same change whenever the public API or behavior changes.
 
 A `v*` tag creates a GitHub release. crates.io publishing stays disabled until the repository
 variable `PUBLISH_CRATE` is set to `true` and `CARGO_REGISTRY_TOKEN` is configured. crates.io versions
