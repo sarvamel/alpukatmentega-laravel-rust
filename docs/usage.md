@@ -11,6 +11,27 @@ within its parent. When `number` is set, it is unique within the same parent and
 positive. `sort` orders children; `active` marks whether a place may be used, without cascading to
 children.
 
+## Schema
+
+Table `alpukatmentega_places`, created by the provider migration:
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `id` | bigint primary key | |
+| `parent_id` | bigint, default `0` | `0` is the root scope, so the scope column is never null |
+| `kind` | string(100) | trimmed and lowercased on write |
+| `key` | string(150) | trimmed, case preserved, unique per parent |
+| `name` | string | trimmed display name |
+| `number` | bigint, nullable | positive when set, unique per parent and kind |
+| `sort` | bigint, default `0` | display order within a parent |
+| `active` | boolean, default `true` | per node, no cascade |
+| `created_at`, `updated_at` | timestamp | |
+
+Unique indexes cover `(parent_id, key)` and `(parent_id, kind, number)`. Because `parent_id` uses
+the sentinel `0` instead of null, the key rule also holds for roots on SQLite, PostgreSQL, and
+MySQL. Rows without a `number` keep null there, so any number of them can coexist under one
+parent and kind; the service rejects a second row only when a number is actually set.
+
 ## Service
 
 ```rust
@@ -37,9 +58,36 @@ let tables = places.children_of_kind(parent, "table").await?;
 let disabled = places.set_active(PlaceId::new(root.id), false).await?;
 ```
 
-`create` returns `AlpukatError::InvalidKind`, `InvalidKey`, `InvalidName`, or `InvalidNumber` for bad
-input, `ParentNotFound` for a missing parent, and `DuplicateKey` or `DuplicateNumber` for conflicts.
-`find` returns `Option<Place>`.
+| Method | Returns | Notes |
+| --- | --- | --- |
+| `create(NewPlace)` | `Place` | validates input, parent, and uniqueness |
+| `find(PlaceId)` | `Option<Place>` | `None` when the ID does not exist |
+| `find_by_key(parent, key)` | `Option<Place>` | key is trimmed before lookup |
+| `children(parent)` | `Vec<Place>` | direct children, ordered by `sort` then ID |
+| `children_of_kind(parent, kind)` | `Vec<Place>` | kind is trimmed and lowercased before lookup |
+| `set_active(id, bool)` | `Place` | updates one node, no cascade |
+
+There is no move-parent operation in v1. To restructure a tree, create the new nodes and stop
+using the old ones with `set_active`.
+
+## Errors
+
+`create` and `set_active` return `AlpukatError`:
+
+| Variant | Cause |
+| --- | --- |
+| `InvalidKind` | kind empty after trim, or longer than 100 bytes |
+| `InvalidKey` | key empty after trim, or longer than 150 bytes |
+| `InvalidName` | name empty after trim, or longer than 255 bytes |
+| `InvalidNumber` | number is zero or negative |
+| `ParentNotFound` | the named parent place does not exist |
+| `DuplicateKey` | another place in the same parent already uses this key |
+| `DuplicateNumber` | another place in the same parent and kind already uses this number |
+| `PlaceNotFound` | `set_active` named a place that does not exist |
+| `Database` | the framework database layer failed |
+
+`find`, `find_by_key`, `children`, and `children_of_kind` return `Option` or a list, so a missing
+place is an empty result there, not an error.
 
 ## Consumer migration
 
@@ -74,5 +122,5 @@ impl HasPlace for ConsumerPlace {
 }
 ```
 
-Consumers may point a place at any node. A consumer that requires a specific kind, such as an outlet
-pointing at a building, validates that rule itself.
+Consumers may point a place at any node. A consumer that requires a specific kind, such as a record
+that must point at a building, validates that rule itself.
