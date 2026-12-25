@@ -62,6 +62,8 @@ let disabled = places.set_active(PlaceId::new(root.id), false).await?;
 | --- | --- | --- |
 | `create(NewPlace)` | `Place` | validates input, parent, and uniqueness |
 | `find(PlaceId)` | `Option<Place>` | `None` when the ID does not exist |
+| `find_for_update(PlaceId)` | `Option<Place>` | like `find`, plus a row lock held until the caller's transaction ends; `None` when the ID does not exist |
+| `lock_by_ids(&[PlaceId])` | `Vec<Place>` | locks each ID once in ascending ID order and returns the places in that order; the first missing ID returns `PlaceNotFound` with no partial result; empty input returns an empty list |
 | `find_by_key(parent, key)` | `Option<Place>` | key is trimmed before lookup |
 | `children(parent)` | `Vec<Place>` | direct children, ordered by `sort` then ID |
 | `children_of_kind(parent, kind)` | `Vec<Place>` | kind is trimmed and lowercased before lookup |
@@ -83,11 +85,13 @@ using the old ones with `set_active`.
 | `ParentNotFound` | the named parent place does not exist |
 | `DuplicateKey` | another place in the same parent already uses this key |
 | `DuplicateNumber` | another place in the same parent and kind already uses this number |
-| `PlaceNotFound` | `set_active` named a place that does not exist |
+| `PlaceNotFound` | `set_active` or `lock_by_ids` named a place that does not exist |
 | `Database` | the framework database layer failed |
 
-`find`, `find_by_key`, `children`, and `children_of_kind` return `Option` or a list, so a missing
-place is an empty result there, not an error.
+`find`, `find_by_key`, `children`, `children_of_kind`, and `find_for_update` return `Option` or a
+list, so a missing place is an empty result there, not an error. `lock_by_ids` is the exception: it
+fails when any named place is missing, so a caller never continues with only part of its lock set
+held.
 
 ## Consumer migration
 

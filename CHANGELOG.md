@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- Locked reads on the `Places` service: `find_for_update` locks one place row, and `lock_by_ids`
+  locks a set of places once each in ascending ID order (duplicates collapsed), failing with
+  `PlaceNotFound` when any named place is missing so callers never proceed on a partial lock set.
+  Both are meant to run inside the caller's transaction.
+
 ## 0.1.0 - 2026-12-15
 
 ### Added
