@@ -33,6 +33,8 @@ order-to-place workflows, and it does not depend on the packages that use it.
 - Place nodes in one parent-child tree, with a root at `parent_id` `0`.
 - Create, find by ID, find by key within a parent, list children, list children by kind, and
   set active/inactive.
+- Locked reads for transactional consumers: `find_for_update` for one place and `lock_by_ids` for a
+  set, locked once each in ascending ID order.
 - The consumer surface: `PlaceId`, `HasPlace`, `place_column()`, `PLACE_TABLE`, and `PLACE_COLUMN`.
 - Validation of place input and of the uniqueness rules below.
 

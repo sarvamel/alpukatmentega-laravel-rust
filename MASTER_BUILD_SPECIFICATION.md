@@ -19,6 +19,7 @@ Package Laravel for Rust untuk master data struktur fisik tempat/lokasi (place/l
 - List children by parent (urut stabil).
 - List children by parent + kind.
 - Set active/non-active.
+- Locked reads: `find_for_update` (one node) dan `lock_by_ids` (satu set, urutan id menaik, dedup, semua id wajib ada) untuk konsumen yang memeriksa tempat di dalam satu transaksi.
 - Permukaan integrasi consumer: `PlaceId`, `HasPlace`, konstanta table/column, helper `place_column()`.
 
 ## Non-goal v1

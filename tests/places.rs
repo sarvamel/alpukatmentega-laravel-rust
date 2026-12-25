@@ -285,3 +285,64 @@ async fn rejects_missing_parent(_app: Application) -> laravel::Result<()> {
     assert!(matches!(err, AlpukatError::ParentNotFound(9999)));
     Ok(())
 }
+
+#[laravel::test(app = common::create)]
+async fn find_for_update_reads_a_place_and_misses_unknown_ids(_app: Application) -> laravel::Result<()> {
+    let building = places().create(new_place("building", "A", "Gedung A")).await?;
+
+    let found = places()
+        .find_for_update(PlaceId::new(building.id))
+        .await?
+        .expect("place");
+    assert_eq!(found.id, building.id);
+    assert!(places().find_for_update(PlaceId::new(9999)).await?.is_none());
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn lock_by_ids_returns_places_in_ascending_id_order(_app: Application) -> laravel::Result<()> {
+    let a = places().create(new_place("building", "A", "Gedung A")).await?;
+    let b = places().create(new_place("building", "B", "Gedung B")).await?;
+    let c = places().create(new_place("building", "C", "Gedung C")).await?;
+
+    let locked = places()
+        .lock_by_ids(&[
+            PlaceId::new(c.id),
+            PlaceId::new(b.id),
+            PlaceId::new(a.id),
+            PlaceId::new(b.id),
+        ])
+        .await?;
+
+    assert_eq!(locked.iter().map(|p| p.id).collect::<Vec<_>>(), vec![a.id, b.id, c.id]);
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn lock_by_ids_with_no_ids_returns_empty(_app: Application) -> laravel::Result<()> {
+    assert!(places().lock_by_ids(&[]).await?.is_empty());
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn lock_by_ids_rejects_a_missing_place(_app: Application) -> laravel::Result<()> {
+    let building = places().create(new_place("building", "A", "Gedung A")).await?;
+
+    let err = places()
+        .lock_by_ids(&[PlaceId::new(building.id), PlaceId::new(9999)])
+        .await
+        .unwrap_err();
+    assert!(matches!(err, AlpukatError::PlaceNotFound(9999)));
+    Ok(())
+}
+
+#[laravel::test(app = common::create)]
+async fn lock_by_ids_reports_the_first_missing_id_in_ascending_order(_app: Application) -> laravel::Result<()> {
+    let err = places()
+        .lock_by_ids(&[PlaceId::new(9999), PlaceId::new(0)])
+        .await
+        .unwrap_err();
+
+    assert!(matches!(err, AlpukatError::PlaceNotFound(0)));
+    Ok(())
+}
